@@ -1,0 +1,168 @@
+"""Configure this template project"""
+
+from configparser import ConfigParser
+from dataclasses import dataclass
+import os
+from os.path import dirname, join
+import shutil
+import subprocess
+import time
+from typing import Callable, Dict
+
+from jinja2 import Environment, FileSystemLoader
+
+this_dir: str = dirname(__file__)
+
+
+class TemplateConfigurer:
+    """Uses Jinja to render template files in the same directory as this script"""
+
+    def __init__(self, config: Dict[str, str]):
+        self.env = Environment(
+            loader=FileSystemLoader(searchpath=this_dir),
+            trim_blocks=True,
+            lstrip_blocks=True,
+            autoescape=False,
+        )
+        self.config = config
+
+    def configure(self, path: str) -> None:
+        """Uses Jinja to render a template file and replace the original on the filesystem"""
+
+        template = self.env.get_template(path)
+        with open(path, "w") as configured:
+            configured.write(template.render(self.config))
+
+    def unpack(self, path: str) -> None:
+        """Configure all files in a directory and move them to the working directory"""
+
+        for dirpath, _, filenames in os.walk(path):
+            for filename in filenames:
+                self.configure(join(dirpath, filename))
+
+        for entry in os.listdir(path):
+            shutil.move(join(path, entry), entry)
+        shutil.rmtree(path)
+
+
+@dataclass
+class ConfigInfo:
+    """Information relating to a specific configuration."""
+
+    default: str = ""
+    constraint: Callable[[str], bool] = lambda s: bool(s)
+
+
+def get_config() -> Dict[str, str]:
+    """Retrieve configuration information"""
+
+    # Read the configuration file.
+    parser = ConfigParser()
+    parser.read("template_config.ini")
+    parsed_configs = parser["template_config"]
+
+    # Expected config entries
+    expected_configs: Dict[str, ConfigInfo] = {
+        "project_name": ConfigInfo(constraint=lambda s: s.isidentifier()),
+        "namespace": ConfigInfo(constraint=lambda s: s.isidentifier()),
+        "description": ConfigInfo(),
+        "project_type": ConfigInfo(
+            constraint=lambda s: s in ["application", "library"]
+        ),
+        "cpp_std": ConfigInfo(),
+        "author": ConfigInfo(),
+        "license": ConfigInfo(
+            constraint=lambda spdx_id: not spdx_id
+            or os.path.isfile(os.path.join("licenses", f"{spdx_id}.license"))
+        ),
+        "git_url": ConfigInfo(),
+        "version_header": ConfigInfo(constraint=lambda s: s in ["true", "false"]),
+        "current_year": ConfigInfo(default=str(time.localtime().tm_year)),
+    }
+
+    # Verify that the given values meet their cooresponding constraints.
+    configs: Dict[str, str] = {}
+    for key, value in expected_configs.items():
+        try:
+            parsed_value: str = parsed_configs[key]
+        except KeyError:
+            parsed_value = value.default
+
+        if not value.constraint(parsed_value):
+            configs[key] = value.default
+            raise RuntimeError(
+                "Invalid option '" + parsed_value + "' for '" + key + "'."
+            )
+
+        configs[key] = parsed_value
+
+    return configs
+
+
+def configure() -> None:
+    """Configure this template project"""
+
+    # Change the working directory to this directory.
+    os.chdir(this_dir)
+
+    # Get config.
+    config = get_config()
+
+    # Remove unnecessary files.
+    shutil.rmtree(".git")
+    os.remove(".gitattributes")
+    os.remove(".gitignore")
+    os.remove("LICENSE")
+    os.remove("README.md")
+
+    # Create a fresh git repository.
+    subprocess.run(["git", "init", "--initial-branch", "main"], check=True)
+
+    # Initialize the template engine.
+    templater = TemplateConfigurer(config)
+
+    # Create the license file.
+    if config["license"]:
+        shutil.move(join("licenses", f"{config['license']}.license"), "LICENSE")
+        templater.configure("LICENSE")
+    shutil.rmtree("licenses")
+
+    # Files independent of project type.
+    templater.unpack("common")
+
+    # Application files
+    if config["project_type"] == "application":
+        shutil.rmtree("library")
+        templater.unpack("application")
+        if config["version_header"] == "false":
+            os.remove(join("src", "version.hpp.in"))
+
+    # Library files
+    if config["project_type"] == "library":
+        shutil.rmtree("application")
+        templater.unpack("library")
+        shutil.move(
+            join("include", "{{project_name}}"), join("include", config["project_name"])
+        )
+        shutil.move(
+            join("include", config["project_name"], "{{project_name}}.hpp"),
+            join("include", config["project_name"], f"{config['project_name']}.hpp"),
+        )
+        if config["version_header"] == "false":
+            os.remove(join("include", config["project_name"], "version.hpp.in"))
+            os.remove(join("src", "version.cpp"))
+            os.remove(join("examples", "version.example.cpp"))
+            os.remove(join("tests", "version.test.cpp"))
+
+    # Remove this configuration script and the cooresponding .ini file once project configuration is complete.
+    os.remove("configure.py")
+    os.remove("test.py")
+    os.remove("template_config.ini")
+
+    # Remove pre-compiled Python bytecode and the Mypy cache.
+    shutil.rmtree("__pycache__", ignore_errors=True)
+    shutil.rmtree(".mypy_cache", ignore_errors=True)
+
+
+if __name__ == "__main__":
+    configure()

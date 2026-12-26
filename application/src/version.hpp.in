@@ -1,0 +1,7 @@
+#pragma once
+
+namespace {{namespace}} {
+
+constexpr const char* version = "@version@";
+
+} // namespace {{namespace}}
