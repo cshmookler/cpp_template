@@ -12,13 +12,13 @@ def make() -> str:
     os.chdir(this_dir)
 
     test_name = inspect.currentframe().f_back.f_code.co_name
-    test_path = join("tests", test_name)
+    test_path = join(".tests", test_name)
 
     shutil.rmtree(test_path, ignore_errors=True)
     os.makedirs(test_path, exist_ok=True)
 
     for entry in os.listdir():
-        if entry in [".mypy_cache", ".pytest_cache", "__pycache__", "tests"]:
+        if entry in [".mypy_cache", ".pytest_cache", "__pycache__", ".tests"]:
             continue
         if os.path.isdir(entry):
             shutil.copytree(entry, join(test_path, entry))
