@@ -27,10 +27,13 @@ this_dep = declare_dependency(
     include_directories : 'include',
     link_with : this_lib,
 )
+meson.override_dependency(meson.project_name(), this_dep)
 
-# Examples
-subdir('examples')
+if not meson.is_subproject()
+    # Examples
+    subdir('examples')
 
-# Tests
-subdir('tests')
+    # Tests
+    subdir('tests')
+endif
 {% endif %}
