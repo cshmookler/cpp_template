@@ -9,6 +9,11 @@ version_hpp = configure_file(
 )
 
 {% endif %}
+# Dependencies
+dependencies = [
+    # boost_dep,
+]
+
 # Executable
 sources = files(
     'main.cpp',
@@ -16,5 +21,6 @@ sources = files(
 executable(
     meson.project_name(),
     sources,
+    dependencies : dependencies,
     install : true,
 )

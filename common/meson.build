@@ -10,6 +10,9 @@ project(
     default_options : [ 'cpp_std={{cpp_std}}' ],
 )
 
+# Dependencies
+# boost_dep = dependency('boost')
+
 {% if project_type == "application" %}
 # Application
 subdir('src')

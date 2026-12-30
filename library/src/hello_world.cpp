@@ -4,7 +4,7 @@
 namespace {{namespace}} {
 
 const char* hello_world() {
-    return "Hello World!";
+    return "Hello World!"
 }
 
 } // namespace {{namespace}}
