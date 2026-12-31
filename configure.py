@@ -11,15 +11,13 @@ from typing import Callable, Dict
 
 from jinja2 import Environment, FileSystemLoader
 
-this_dir: str = dirname(__file__)
-
 
 class TemplateConfigurer:
     """Uses Jinja to render template files in the same directory as this script"""
 
-    def __init__(self, config: Dict[str, str]):
+    def __init__(self, path: str, config: Dict[str, str]):
         self.env = Environment(
-            loader=FileSystemLoader(searchpath=this_dir),
+            loader=FileSystemLoader(searchpath=path),
             trim_blocks=True,
             lstrip_blocks=True,
             autoescape=False,
@@ -127,6 +125,8 @@ def get_config() -> Dict[str, str]:
 def configure() -> None:
     """Configure this template project"""
 
+    this_dir: str = dirname(__file__)
+
     # Change the working directory to this directory.
     os.chdir(this_dir)
 
@@ -146,7 +146,7 @@ def configure() -> None:
     subprocess.run(["git", "init", "--initial-branch", "main"], check=True)
 
     # Initialize the template engine.
-    templater = TemplateConfigurer(config)
+    templater = TemplateConfigurer(path=".", config=config)
 
     # Create the license file.
     if config["license"]:
