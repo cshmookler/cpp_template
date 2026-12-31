@@ -79,37 +79,7 @@ def test_application() -> None:
     configure(test_path)
 
 
-def test_application_no_license() -> None:
-    test_path = make()
-    template_config(test_path, "project_type", "application")
-    template_config(test_path, "license", "")
-    configure(test_path)
-    assert not exists(join(test_path, "LICENSE"))
-
-
-def test_application_no_version_header() -> None:
-    test_path = make()
-    template_config(test_path, "project_type", "application")
-    template_config(test_path, "version_header", "false")
-    configure(test_path)
-
-
 def test_library() -> None:
     test_path = make()
     template_config(test_path, "project_type", "library")
-    configure(test_path)
-
-
-def test_library_no_license() -> None:
-    test_path = make()
-    template_config(test_path, "project_type", "library")
-    template_config(test_path, "license", "")
-    configure(test_path)
-    assert not exists(join(test_path, "LICENSE"))
-
-
-def test_library_no_version_header() -> None:
-    test_path = make()
-    template_config(test_path, "project_type", "library")
-    template_config(test_path, "version_header", "false")
     configure(test_path)

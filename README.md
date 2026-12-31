@@ -5,18 +5,12 @@ A template for modern C++ projects. Uses Meson as the build system.
 This project template includes:
 
 - Different layouts for application and library projects.
-- Automatic versioning through introspection of the latest Git tag.
-    - Set by creating a [Git tag](https://git-scm.com/book/en/v2/Git-Basics-Tagging) (the name of the tag is the version).
-    - Accessible within the code.
-    - The default version "0" is used when there are no Git tags and no commits.
+- Automatic versioning through introspection of the latest Git tag and revision.
 - Configuration files for [LLVM](https://llvm.org/) C++ tools (clangd, clang-format, and clang-tidy).
-    - [clangd](https://clangd.llvm.org/) -- A language server configured by the ".clangd" file.
-    - [clang-format](https://clang.llvm.org/docs/ClangFormat.html) -- A code formatter configured by the ".clang-format" file.
-    - [clang-tidy](https://clang.llvm.org/extra/clang-tidy/) -- A code linter configured by the ".clang-tidy" file.
-- An automatically generated [README.md](https://en.wikipedia.org/wiki/README) file with detailed build instructions.
+- A README.md file with detailed build instructions.
 - A [gitignore](https://github.com/github/gitignore) file for C++.
 
-### 1. Install a C++ compiler, Git, Meson, Python, and Jinja2.
+### 1. Install a C++ compiler, Git, Meson, Python, and Jinja2
 
 #### Linux (Debian/Ubuntu):
 
@@ -27,14 +21,23 @@ source .venv/bin/activate
 pip install jinja2
 ```
 
-### 2. Edit "template_config.ini" to suit your project
+### 2. Register your name and email with Git
 
-```bash
+> Replace "Firstname Lastname" and "email@example.com" with your real name and email before running these commands.
+
+```sh
+git config set user.name "Firstname Lastname"
+git config set user.email "email@example.com"
+```
+
+### 3. Edit "template_config.ini" to suit your project
+
+```sh
 nano template_config.ini
 ```
 
-### 3. Configure this template
+### 4. Configure this template
 
-```
+```sh
 python configure.py
 ```

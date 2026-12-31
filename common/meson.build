@@ -3,11 +3,13 @@ project(
     '{{project_name}}',
     'cpp',
     version : run_command(
-        'sh', '-c',
-        'git describe --tags --always --abbrev=7 2>/dev/null || printf 0',
+        'git', 'describe', '--tags', '--always', '--abbrev=7',
         check: true,
     ).stdout().strip(),
-    default_options : [ 'cpp_std={{cpp_std}}' ],
+    default_options : [
+        'cpp_std={{cpp_std}}',
+        'warning_level=3',
+    ],
 )
 
 # Dependencies

@@ -1,0 +1,4 @@
+The layout of this project was generated from {{template_remote}}.
+
+Use `diff.py` to view changes made to the upstream template.
+Use `bump.py` to advance the recorded template version. This does not change project files.

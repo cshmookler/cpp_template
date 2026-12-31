@@ -30,9 +30,3 @@ meson setup build
 cd build
 ninja
 ```
-
-### 4. (Optional) Install this project globally.
-
-```sh
-meson install
-```

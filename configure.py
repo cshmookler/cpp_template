@@ -78,6 +78,26 @@ def get_config() -> Dict[str, str]:
         "git_url": ConfigInfo(),
         "version_header": ConfigInfo(constraint=lambda s: s in ["true", "false"]),
         "current_year": ConfigInfo(default=str(time.localtime().tm_year)),
+        "template_remote": ConfigInfo(
+            default=(
+                subprocess.run(
+                    ["git", "remote", "get-url", "origin"],
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                ).stdout.strip()
+            )
+        ),
+        "template_revision": ConfigInfo(
+            default=(
+                subprocess.run(
+                    ["git", "rev-parse", "HEAD"],
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                ).stdout.strip()
+            )
+        ),
     }
 
     # Verify that the given values meet their cooresponding constraints.
@@ -108,7 +128,7 @@ def configure() -> None:
     # Get config.
     config = get_config()
 
-    # Remove unnecessary files.
+    # Remove extra files.
     shutil.rmtree(".git")
     os.remove(".gitattributes")
     os.remove(".gitignore")
@@ -154,6 +174,11 @@ def configure() -> None:
             os.remove(join("examples", "version.example.cpp"))
             os.remove(join("tests", "version.test.cpp"))
 
+    # Create a symlink to compile_commands.json.
+    subprocess.run(
+        ["ln", "-s", "build/compile_commands.json", "compile_commands.json"], check=True
+    )
+
     # Remove this configuration script and the cooresponding .ini file once project configuration is complete.
     os.remove("configure.py")
     os.remove("test.py")
@@ -162,6 +187,11 @@ def configure() -> None:
     # Remove pre-compiled Python bytecode and the Mypy cache.
     shutil.rmtree("__pycache__", ignore_errors=True)
     shutil.rmtree(".mypy_cache", ignore_errors=True)
+
+    # Initial commit.
+    subprocess.run(["git", "add", "."], check=True)
+    subprocess.run(["git", "commit", "-m", "Initial commit"], check=True)
+    subprocess.run(["git", "tag", "0.0.0"], check=True)
 
 
 if __name__ == "__main__":
