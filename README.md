@@ -23,8 +23,8 @@ sudo apt install build-essential git meson ninja-build python3 python3-jinja2
 > Replace "Firstname Lastname" and "email@example.com" with your real name and email before running these commands.
 
 ```sh
-git config --global set user.name "Firstname Lastname"
-git config --global set user.email "email@example.com"
+git config --global user.name "Firstname Lastname"
+git config --global user.email "email@example.com"
 ```
 
 ### 3. Edit "template_config.ini" to suit your project
