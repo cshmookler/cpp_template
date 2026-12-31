@@ -22,6 +22,7 @@ if gtest_main_dep.found()
             test_name,
             test_name + '.test.cpp',
             dependencies : dependencies,
+            implicit_include_directories : false,
         )
         test(test_name, test_exec)
     endforeach

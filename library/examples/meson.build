@@ -15,5 +15,6 @@ foreach example_name : examples
         example_name,
         example_name + '.example.cpp',
         dependencies : dependencies,
+        implicit_include_directories : false,
     )
 endforeach
