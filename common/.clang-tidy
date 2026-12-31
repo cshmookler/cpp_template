@@ -16,7 +16,7 @@ Checks: '
     -hicpp-*,
     -linuxkernel-*,
     -llvm-*,
-    misc-*
+    misc-*,
     modernize-*,
     -mpi-*,
     -objc-*,
