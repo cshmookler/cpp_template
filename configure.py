@@ -53,6 +53,14 @@ class ConfigInfo:
     constraint: Callable[[str], bool] = lambda s: bool(s)
 
 
+def capture_stdout(*args: list[str]) -> str:
+    """Execute a command and return the text written to stdout."""
+
+    return subprocess.run(
+        args, check=True, capture_output=True, text=True
+    ).stdout.strip()
+
+
 def get_config() -> Dict[str, str]:
     """Retrieve configuration information"""
 
@@ -79,34 +87,13 @@ def get_config() -> Dict[str, str]:
         "version_header": ConfigInfo(constraint=lambda s: s in ["true", "false"]),
         "current_year": ConfigInfo(default=str(time.localtime().tm_year)),
         "template_remote": ConfigInfo(
-            default=(
-                subprocess.run(
-                    ["git", "remote", "get-url", "origin"],
-                    check=True,
-                    capture_output=True,
-                    text=True,
-                ).stdout.strip()
-            )
+            default=capture_stdout("git", "remote", "get-url", "origin")
         ),
         "template_branch": ConfigInfo(
-            default=(
-                subprocess.run(
-                    ["git", "branch", "--show-current"],
-                    check=True,
-                    capture_output=True,
-                    text=True,
-                ).stdout.strip()
-            )
+            default=capture_stdout("git", "branch", "--show-current")
         ),
         "template_revision": ConfigInfo(
-            default=(
-                subprocess.run(
-                    ["git", "rev-parse", "HEAD"],
-                    check=True,
-                    capture_output=True,
-                    text=True,
-                ).stdout.strip()
-            )
+            default=capture_stdout("git", "rev-parse", "HEAD")
         ),
     }
 
@@ -146,12 +133,14 @@ def configure() -> None:
     # Get config.
     config = get_config()
 
-    # Remove extra files.
-    shutil.rmtree(".git")
-    os.remove(".gitattributes")
-    os.remove(".gitignore")
-    os.remove("LICENSE")
-    os.remove("README.md")
+    # Setup a build directory for generating the template.
+    shutil.rmtree(".build", ignore_errors=True)
+    os.mkdir(".build")
+    for dir in ["application", "common", "library", "licenses"]:
+        shutil.copytree(dir, join(".build", dir))
+
+    # Change the working directory to the template directory.
+    os.chdir(join(this_dir, ".build"))
 
     # Create a fresh git repository.
     subprocess.run(["git", "init", "--initial-branch", "main"], check=True)
@@ -197,19 +186,33 @@ def configure() -> None:
         ["ln", "-s", "build/compile_commands.json", "compile_commands.json"], check=True
     )
 
-    # Remove this configuration script and the cooresponding .ini file once project configuration is complete.
-    os.remove("configure.py")
-    os.remove("test.py")
-    os.remove("template_config.ini")
-
-    # Remove pre-compiled Python bytecode and the Mypy cache.
-    shutil.rmtree("__pycache__", ignore_errors=True)
-    shutil.rmtree(".mypy_cache", ignore_errors=True)
-
     # Initial commit.
     subprocess.run(["git", "add", "."], check=True)
     subprocess.run(["git", "commit", "-m", "Initial commit"], check=True)
     subprocess.run(["git", "tag", "0.0.0"], check=True)
+
+    # Try compiling to make sure everything works.
+    subprocess.run(["meson", "setup", "build"], check=True)
+    subprocess.run(["ninja", "-C", "build"], check=True)
+    shutil.rmtree("build")
+
+    # Change the working directory back to this directory.
+    os.chdir(this_dir)
+
+    # Remove files that are not from the generated template.
+    for entry in os.listdir(this_dir):
+        if entry == ".build":
+            continue
+
+        if os.path.isdir(entry):
+            shutil.rmtree(entry)
+        else:
+            os.remove(entry)
+
+    # Move the generated template out of the build directory.
+    for entry in os.listdir(".build"):
+        shutil.move(join(".build", entry), entry)
+    os.rmdir(".build")
 
 
 if __name__ == "__main__":
