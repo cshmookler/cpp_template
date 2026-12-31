@@ -1,6 +1,6 @@
 """Configure this template project"""
 
-from configparser import ConfigParser
+from configparser import RawConfigParser
 from dataclasses import dataclass
 import os
 from os.path import dirname, join
@@ -57,7 +57,7 @@ def get_config() -> Dict[str, str]:
     """Retrieve configuration information"""
 
     # Read the configuration file.
-    parser = ConfigParser()
+    parser = RawConfigParser()
     parser.read("template_config.ini")
     parsed_configs = parser["template_config"]
 
