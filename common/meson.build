@@ -24,12 +24,16 @@ subdir('src')
 subdir('include' / meson.project_name())
 this_dep = declare_dependency(
     include_directories : 'include',
+{% if version_header == "true" %}
     sources : version_target,
+{% endif %}
 )
 subdir('src')
 this_dep = declare_dependency(
     include_directories : 'include',
+{% if version_header == "true" %}
     sources : version_target,
+{% endif %}
     link_with : this_lib,
 )
 meson.override_dependency(meson.project_name(), this_dep)

@@ -5,7 +5,7 @@ version_target = vcs_tag(
     input : 'version.hpp.in',
     output : 'version.hpp',
     install : true,
-    install_dir : meson.project_name(),
+    install_dir : get_option('includedir') / meson.project_name(),
 )
 
 {% endif %}
