@@ -196,7 +196,7 @@ def configure() -> None:
         if entry == ".build":
             continue
 
-        if os.path.isdir(entry):
+        if os.path.isdir(entry) and not os.path.islink(entry):
             shutil.rmtree(entry)
         else:
             os.remove(entry)
