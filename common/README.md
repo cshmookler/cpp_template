@@ -7,7 +7,7 @@
 #### Linux (Debian/Ubuntu):
 
 ```sh
-sudo apt install build-essential git meson ninja
+sudo apt install build-essential git meson ninja-build
 ```
 
 #### Linux (Arch):
