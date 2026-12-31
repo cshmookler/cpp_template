@@ -2,7 +2,7 @@
 
 namespace {{namespace}} {
 
-constexpr const char* compiletime_version = "@version@";
+constexpr const char* compiletime_version = "@VCS_TAG@";
 const char* get_runtime_version();
 
 } // namespace {{namespace}}

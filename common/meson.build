@@ -2,14 +2,15 @@
 project(
     '{{project_name}}',
     'cpp',
-    version : run_command(
-        'git', 'describe', '--tags', '--abbrev=7',
-        check: true,
-    ).stdout().strip(),
     default_options : [
         'cpp_std={{cpp_std}}',
         'warning_level=3',
     ],
+    meson_version : '>=1.7.2',
+    version : run_command(
+        {{version_command}},
+        check: true,
+    ).stdout().strip(),
 )
 
 # Dependencies
@@ -23,10 +24,12 @@ subdir('src')
 subdir('include' / meson.project_name())
 this_dep = declare_dependency(
     include_directories : 'include',
+    sources : version_target,
 )
 subdir('src')
 this_dep = declare_dependency(
     include_directories : 'include',
+    sources : version_target,
     link_with : this_lib,
 )
 meson.override_dependency(meson.project_name(), this_dep)

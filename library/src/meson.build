@@ -11,7 +11,7 @@ sources = files(
     'hello_world.cpp',
 )
 this_version = run_command(
-    'git', 'describe', '--tags', '--no-abbrev',
+    {{version_command_no_abbrev}},
     check: true,
 ).stdout().strip()
 this_lib = library(

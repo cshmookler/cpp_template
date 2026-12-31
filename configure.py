@@ -59,7 +59,7 @@ def get_config() -> Dict[str, str]:
     # Read the configuration file.
     parser = RawConfigParser()
     parser.read("template_config.ini")
-    parsed_configs = parser["template_config"]
+    parsed_config = parser["template_config"]
 
     # Expected config entries
     expected_configs: Dict[str, ConfigInfo] = {
@@ -101,22 +101,30 @@ def get_config() -> Dict[str, str]:
     }
 
     # Verify that the given values meet their cooresponding constraints.
-    configs: Dict[str, str] = {}
+    config: Dict[str, str] = {}
     for key, value in expected_configs.items():
         try:
-            parsed_value: str = parsed_configs[key]
+            parsed_value: str = parsed_config[key]
         except KeyError:
             parsed_value = value.default
 
         if not value.constraint(parsed_value):
-            configs[key] = value.default
+            config[key] = value.default
             raise RuntimeError(
                 "Invalid option '" + parsed_value + "' for '" + key + "'."
             )
 
-        configs[key] = parsed_value
+        config[key] = parsed_value
 
-    return configs
+    # Config entries that are not configurable from the INI file.
+    config["version_command"] = (
+        "'sh', '-c', 'git describe --tags --abbrev=7 || printf 0'"
+    )
+    config["version_command_no_abbrev"] = (
+        "'sh', '-c', 'git describe --tags --no-abbrev || printf 0'"
+    )
+
+    return config
 
 
 def configure() -> None:

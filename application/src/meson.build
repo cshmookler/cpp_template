@@ -1,9 +1,7 @@
 {% if version_header == "true" %}
 # Insert the project version into the version header file
-conf = configuration_data()
-conf.set('version', meson.project_version())
-version_hpp = configure_file(
-    configuration : conf,
+version_target = vcs_tag(
+    command : [{{version_command}}],
     input : 'version.hpp.in',
     output : 'version.hpp',
 )
@@ -21,6 +19,9 @@ sources = files(
 executable(
     meson.project_name(),
     sources,
+{% if version_header == "true" %}
+    version_target,
+{% endif %}
     dependencies : dependencies,
     install : true,
 )
