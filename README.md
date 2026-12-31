@@ -39,5 +39,5 @@ nano template_config.ini
 > Note: Files that do not belong to this template are purged during configuration. If you have a file or directory that you want to persist, move it out of this directory until after configuration.
 
 ```sh
-python configure.py
+python3 configure.py
 ```
