@@ -111,14 +111,6 @@ def get_config() -> Dict[str, str]:
 
         config[key] = parsed_value
 
-    # Config entries that are not configurable from the INI file.
-    config["version_command"] = (
-        "'sh', '-c', 'git describe --tags --abbrev=7 || printf 0'"
-    )
-    config["version_command_no_abbrev"] = (
-        "'sh', '-c', 'git describe --tags --no-abbrev || printf 0'"
-    )
-
     return config
 
 

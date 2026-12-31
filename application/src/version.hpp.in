@@ -2,6 +2,6 @@
 
 namespace {{namespace}} {
 
-constexpr const char* version = "@VCS_TAG@";
+constexpr const char* version = "@version@";
 
 } // namespace {{namespace}}

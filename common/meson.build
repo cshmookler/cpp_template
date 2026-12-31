@@ -6,9 +6,8 @@ project(
         'cpp_std={{cpp_std}}',
         'warning_level=3',
     ],
-    meson_version : '>=1.7.2',
     version : run_command(
-        {{version_command}},
+        'sh', '-c', 'git describe --tags --abbrev=7 || printf 0',
         check: true,
     ).stdout().strip(),
 )
@@ -24,16 +23,10 @@ subdir('src')
 subdir('include' / meson.project_name())
 this_dep = declare_dependency(
     include_directories : 'include',
-{% if version_header == "true" %}
-    sources : version_target,
-{% endif %}
 )
 subdir('src')
 this_dep = declare_dependency(
     include_directories : 'include',
-{% if version_header == "true" %}
-    sources : version_target,
-{% endif %}
     link_with : this_lib,
 )
 meson.override_dependency(meson.project_name(), this_dep)

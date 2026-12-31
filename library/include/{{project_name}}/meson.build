@@ -1,16 +1,20 @@
 {% if version_header == "true" %}
 # Insert the project version into the version header file
-version_target = vcs_tag(
-    command : [{{version_command}}],
+conf = configuration_data()
+conf.set('version', meson.project_version())
+version_header = configure_file(
+    configuration : conf,
     input : 'version.hpp.in',
     output : 'version.hpp',
-    install : true,
-    install_dir : get_option('includedir') / meson.project_name(),
 )
 
 {% endif %}
 # Headers
+{% if version_header == "true" %}
+headers = [version_header] + files(
+{% else %}
 headers = files(
+{% endif %}
     '{{project_name}}.hpp',
 )
 install_headers(
