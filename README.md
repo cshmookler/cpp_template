@@ -26,8 +26,8 @@ pip install jinja2
 > Replace "Firstname Lastname" and "email@example.com" with your real name and email before running these commands.
 
 ```sh
-git config set user.name "Firstname Lastname"
-git config set user.email "email@example.com"
+git config --global set user.name "Firstname Lastname"
+git config --global set user.email "email@example.com"
 ```
 
 ### 3. Edit "template_config.ini" to suit your project
