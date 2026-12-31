@@ -15,7 +15,7 @@ This project template includes:
 #### Linux (Debian/Ubuntu):
 
 ```sh
-sudo apt install build-essential git meson ninja python3
+sudo apt install build-essential git meson ninja-build python3
 python3 -m venv .venv
 source .venv/bin/activate
 pip install jinja2
