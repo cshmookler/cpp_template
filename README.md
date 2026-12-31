@@ -21,7 +21,7 @@ sudo apt install build-essential git meson ninja-build python3 python3-jinja2
 
 ### 2. Register your name and email with Git
 
-> Replace "Firstname Lastname" and "email@example.com" with your real name and email before running these commands.
+> Note: Replace "Firstname Lastname" and "email@example.com" with your real name and email before running these commands.
 
 ```sh
 git config --global user.name "Firstname Lastname"
@@ -35,6 +35,8 @@ nano template_config.ini
 ```
 
 ### 4. Configure this template
+
+> Note: Files that do not belong to this template are purged during configuration. If you have a file or directory that you want to persist, move it out of this directory until after configuration.
 
 ```sh
 python configure.py
