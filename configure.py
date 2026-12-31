@@ -88,6 +88,16 @@ def get_config() -> Dict[str, str]:
                 ).stdout.strip()
             )
         ),
+        "template_branch": ConfigInfo(
+            default=(
+                subprocess.run(
+                    ["git", "branch", "--show-current"],
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                ).stdout.strip()
+            )
+        ),
         "template_revision": ConfigInfo(
             default=(
                 subprocess.run(
