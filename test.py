@@ -20,10 +20,11 @@ def make() -> str:
     for entry in os.listdir():
         if entry in [".mypy_cache", ".pytest_cache", "__pycache__", ".tests"]:
             continue
+
         if os.path.isdir(entry):
-            shutil.copytree(entry, join(test_path, entry))
+            shutil.copytree(entry, join(test_path, entry), symlinks=True)
         else:
-            shutil.copyfile(entry, join(test_path, entry))
+            shutil.copyfile(entry, join(test_path, entry), follow_symlinks=False)
 
     return test_path
 
