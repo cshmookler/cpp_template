@@ -6,6 +6,7 @@ This project template includes:
 
 - Different layouts for application and library projects.
 - Automatic versioning through introspection of the latest Git tag and revision.
+    - Git tags for library projects must be 'X.Y.Z'.
 - Configuration files for [LLVM](https://llvm.org/) C++ tools (clangd, clang-format, and clang-tidy).
 - A README.md file with detailed build instructions.
 - A [gitignore](https://github.com/github/gitignore) file for C++.
