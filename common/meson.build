@@ -3,7 +3,7 @@ project(
     '{{project_name}}',
     'cpp',
     version : run_command(
-        'git', 'describe', '--tags', '--always', '--abbrev=7',
+        'git', 'describe', '--tags', '--abbrev=7',
         check: true,
     ).stdout().strip(),
     default_options : [

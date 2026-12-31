@@ -10,10 +10,14 @@ sources = files(
 {% endif %}
     'hello_world.cpp',
 )
+this_version = run_command(
+    'git', 'describe', '--tags', '--no-abbrev',
+    check: true,
+).stdout().strip()
 this_lib = library(
     meson.project_name(),
     sources,
-    version : meson.project_version(),
+    version : this_version,
     dependencies : dependencies,
     install : true,
 )
