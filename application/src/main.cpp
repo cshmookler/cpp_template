@@ -6,7 +6,7 @@
 #include "version.hpp"
 
 {% endif %}
-int main(int argc, char** argv) {
+int main(/*int argc, char** argv*/) {
     {% if version_header == "true" %}
     std::cout << "Version: " << {{namespace}}::version << "\n";
     {% else %}
